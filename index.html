@@ -1,1 +1,165 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DREAM CITY | دريم ستي</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:28px 12px;background:#080808;border-bottom:2px solid #c9a23f}
+.logo{font-size:30px;color:#d8b34d;font-weight:bold;letter-spacing:2px}
+header p{color:#ddd;margin:8px 0 0}
+h2{color:#d8b34d;text-align:center;margin:25px 0}
+.container{max-width:850px;margin:auto;padding:15px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.product,.panel{background:#1d1d1d;border:1px solid #514322;border-radius:12px;padding:15px}
+.product{text-align:center}
+.product h3{margin:5px 0 12px}
+.price{color:#e4bd54;font-weight:bold;margin:10px}
+button{background:#d2aa43;color:#111;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;cursor:pointer}
+button:active{opacity:.8}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #444;padding:12px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#292929;color:white;border:1px solid #777;border-radius:7px;font-size:15px}
+label{color:#e4bd54}
+.total{font-size:21px;color:#e4bd54;text-align:center;padding:15px}
+.submit{width:100%;font-size:17px}
+.note{color:#aaa;text-align:center;font-size:13px;line-height:1.8}
+footer{text-align:center;padding:25px;color:#c9a23f}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">DREAM CITY</div>
+<p>دريم ستي للمأكولات والوجبات</p>
+</header>
+
+<div class="container">
+<h2>قائمة الطعام 🍕</h2>
+<div class="products" id="products"></div>
+
+<h2>🛒 سلة المشتريات</h2>
+<div class="panel">
+<div id="cart"><p class="note">السلة فارغة حالياً</p></div>
+<div class="total">الإجمالي: <span id="total">0</span> ريال</div>
+</div>
+
+<h2>بيانات الطلب</h2>
+<div class="panel">
+<form id="orderForm">
+<label>اسم الزبون</label>
+<input id="name" required placeholder="اكتب اسمك">
+
+<label>رقم الهاتف</label>
+<input id="phone" required type="tel" placeholder="رقم التواصل">
+
+<label>نوع الطلب</label>
+<select id="type">
+<option value="delivery">توصيل إلى المنزل</option>
+<option value="pickup">استلام من المطعم</option>
+<option value="dine_in">الطلب داخل المطعم</option>
+</select>
+
+<div id="addressBox">
+<label>عنوان التوصيل</label>
+<input id="address" placeholder="الحي والشارع والعنوان">
+</div>
+
+<label>طريقة الدفع</label>
+<select id="payment">
+<option>نقداً عند الاستلام</option>
+<option>نقداً داخل المطعم</option>
+<option>تحويل بنكي</option>
+<option>محفظة إلكترونية</option>
+</select>
+
+<label>ملاحظات إضافية</label>
+<textarea id="notes" rows="3" placeholder="أي ملاحظات على الطلب"></textarea>
+
+<button class="submit" type="submit">إرسال الطلب</button>
+</form>
+</div>
+<p class="note">يسعدنا اختياركم دريم ستي ❤️</p>
+</div>
+
+<footer>DREAM CITY © 2026</footer>
+
+<script>
+const products=[
+["بيتزا خضار كبير",3500],
+["بيتزا خضار وسط",2500],
+["بيتزا خضار صغير",1500],
+["بيتزا نقانق كبير",3800],
+["بيتزا نقانق وسط",2800],
+["بيتزا نقانق صغير",1900],
+["بيتزا الفصول الأربعة",4000],
+["برجر لحم",1000],
+["سندوتش فاهيتا",1300],
+["سندوتش زنجر",1300]
+];
+
+let cart={};
+
+function showProducts(){
+document.getElementById("products").innerHTML=products.map((p,i)=>`
+<div class="product">
+<h3>${p[0]}</h3>
+<div class="price">${p[1].toLocaleString("en-US")} ريال</div>
+<button onclick="add(${i})">أضف للسلة ＋</button>
+</div>`).join("");
+}
+
+function add(i){
+cart[i]=(cart[i]||0)+1;
+showCart();
+}
+
+function change(i,n){
+cart[i]=(cart[i]||0)+n;
+if(cart[i]<=0) delete cart[i];
+showCart();
+}
+
+function showCart(){
+let keys=Object.keys(cart);
+document.getElementById("cart").innerHTML=keys.length?
+keys.map(i=>`
+<div class="cart-item">
+<span>${products[i][0]} × ${cart[i]}</span>
+<span>
+<button onclick="change(${i},-1)">−</button>
+<button onclick="change(${i},1)">＋</button>
+</span>
+</div>`).join("")
+:'<p class="note">السلة فارغة حالياً</p>';
+
+let sum=keys.reduce((s,i)=>s+products[i][1]*cart[i],0);
+document.getElementById("total").textContent=sum.toLocaleString("en-US");
+}
+
+document.getElementById("type").addEventListener("change",function(){
+document.getElementById("addressBox").style.display=
+this.value==="delivery"?"block":"none";
+});
+
+document.getElementById("orderForm").addEventListener("submit",function(e){
+e.preventDefault();
+if(Object.keys(cart).length===0){
+alert("الرجاء إضافة أصناف إلى السلة");
+return;
+}
+if(document.getElementById("type").value==="delivery" &&
+!document.getElementById("address").value.trim()){
+alert("الرجاء كتابة عنوان التوصيل");
+return;
+}
+alert("تم تجهيز بيانات طلبك بنجاح. سيتم تفعيل الإرسال إلى المطعم بعد ربط قاعدة البيانات.");
+});
+
+showProducts();
+showCart();
+</script>
+</body>
+</html>
